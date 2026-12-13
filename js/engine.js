@@ -88,6 +88,31 @@ const VV = (() => {
     return `${s.replace('.', ',')} ${unit}`;
   }
 
+  // Практичный инструмент: шприц/таблетки (порт DoseRounding из нативки).
+  function practicalHint(value, unit) {
+    if (!(value > 0) || !isFinite(value)) return '';
+    const u = String(unit || '').toLowerCase();
+    const shortNum = (v) => (v === Math.round(v) ? String(Math.round(v)) : String(Math.round(v * 100) / 100).replace('.', ','));
+    if (u.includes('шт') || u.includes('таб')) {
+      const q = Math.round(value * 4) / 4;
+      if (q < 0.25) return 'меньше ¼ таблетки';
+      const whole = Math.floor(q), frac = q - whole;
+      const f = frac === 0.25 ? '¼' : frac === 0.5 ? '½' : frac === 0.75 ? '¾' : '';
+      return q === 1 ? '1 таблетка' : `${whole === 0 ? '' : whole}${f} таблетки`;
+    }
+    if (u.includes('г') && !u.includes('мг')) return `≈ ${shortNum(Math.round(value * 100) / 100)} г`;
+    if (value < 0.02) return `микродоза: ~${Math.round(value * 100)} ед. инсулинового шприца`;
+    let step, syringe;
+    if (value < 0.2) { step = 0.01; syringe = '0.3–0.5'; }
+    else if (value < 1) { step = 0.05; syringe = '1'; }
+    else if (value < 3) { step = 0.1; syringe = '3'; }
+    else if (value < 5) { step = 0.2; syringe = '5'; }
+    else if (value < 10) { step = 0.5; syringe = '10'; }
+    else if (value < 20) { step = 1; syringe = '20'; }
+    else { step = 2; syringe = '20–50'; }
+    return `≈ ${shortNum(Math.round(value / step) * step)} мл (шприц ${syringe} мл)`;
+  }
+
   function doseParts(d, animal) {
     const asp = d.animal_specific || {};
     let ad = asp[animal];
@@ -292,6 +317,6 @@ const VV = (() => {
 
   const fmtVolumeTotal = (r) => fmtVolume(r.calc.volume * r.herd, r.calc.unit);
 
-  return { S, norm, searchNorm, looseKey, esc, num, round, fmtKg, fmtVolume, fmtMe, calculateDose, calculate, filterText, filterList, ageCategory, validateWeight, search, interactionsFor, interHit, animalBit, canonical };
+  return { S, norm, searchNorm, looseKey, esc, num, round, fmtKg, fmtVolume, fmtMe, practicalHint, calculateDose, calculate, filterText, filterList, ageCategory, validateWeight, search, interactionsFor, interHit, animalBit, canonical };
 })();
 window.VV = VV;

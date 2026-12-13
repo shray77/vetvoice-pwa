@@ -202,7 +202,7 @@
         <div style="flex:1"><h3>${esc(d.name)}</h3><div class="rc-form">${esc(d.form || '')}${r.weightWarning ? ' · ' + esc(r.weightWarning) : ''}</div></div>
         <button class="rc-fav ${fav ? 'on' : ''}" id="btn-fav" aria-label="Избранное">${fav ? '★' : '☆'}</button>
       </div>
-      ${doseBig ? `<div class="rc-dose"><div class="big">${doseBig}</div>${r.note ? `<div class="dose-note">${esc(r.note)}</div>` : ''}${herdLine}</div>` : ''}
+      ${doseBig ? `<div class="rc-dose"><div class="big">${doseBig}</div>${r.calc?.type === 'calc' && VV.practicalHint(r.calc.volume, r.calc.unit) ? `<div class="dose-note">${esc(VV.practicalHint(r.calc.volume, r.calc.unit))}</div>` : ''}${r.note ? `<div class="dose-note">${esc(r.note)}</div>` : ''}${herdLine}</div>` : ''}
       ${pick}
       <div class="rc-meta">
         ${r.method ? `<div class="m"><span>Способ</span><span>${esc(r.method)}</span></div>` : ''}

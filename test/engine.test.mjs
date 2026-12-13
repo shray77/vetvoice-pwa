@@ -147,4 +147,11 @@ console.log(failures ? `\n=== ПРОВАЛЕНО: ${failures} ===` : '\n=== ВС
     JSON.stringify(hits[0] || null));
 }
 
+// ---------- практичный инструмент ----------
+{
+  check('practical: 2,4 мл → шприц 3 мл', /3 мл/.test(VV.practicalHint(2.4, 'мл')), VV.practicalHint(2.4, 'мл'));
+  check('practical: 12 мл → шприц 20 мл', /20 мл/.test(VV.practicalHint(12, 'мл')), VV.practicalHint(12, 'мл'));
+  check('practical: 0,5 шт → ½ таблетки', VV.practicalHint(0.5, 'шт').includes('½'), VV.practicalHint(0.5, 'шт'));
+}
+
 process.exit(failures ? 1 : 0);
