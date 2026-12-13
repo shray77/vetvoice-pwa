@@ -559,8 +559,8 @@
   }
 
   function about() {
-    return `<div class="page-block"><h3>VetVoice PWA</h3>
-      <div class="sub">Веб-версия калькулятора дозировок VetVoice. Данные — из оффлайн-базы нативного приложения (drugs_calc.json v${VV.S.db && '—'}).</div>
+    const html = `<div class="page-block"><h3>VetVoice PWA</h3>
+      <div class="sub">Веб-версия калькулятора дозировок VetVoice. Данные — из оффлайн-базы нативного приложения (${(VV.S.drugs || []).length} препаратов).</div>
       <div style="margin-top:8px">Голос: Web Speech API. Работает офлайн после первой загрузки (Service Worker).</div>
       <div class="sub" style="margin-top:8px">Установка на iPhone: Safari → «Поделиться» → «На экран “Домой”». В приложении доступен полноразмерный экран и голосовой ввод.</div></div>
       <div class="page-block"><h3>Дисклеймер</h3><div class="sub">Справочник «как есть», без гарантий. Дозы носят ознакомительный характер и не являются назначением: перепроверяйте по актуальной инструкции производителя. Решение принимает ветеринарный врач.</div>
@@ -572,6 +572,7 @@
       document.getElementById('btn-autospeak').onclick = (e) => {
         state.autoSpeak = !state.autoSpeak; store.set('autoSpeak', state.autoSpeak);
         e.target.classList.toggle('on', state.autoSpeak);
+        toast(state.autoSpeak ? 'Автоозвучка включена' : 'Автоозвучка выключена');
       };
     }, 0);
     return html;
@@ -599,7 +600,7 @@
       $('#voice-status').textContent = 'Не распознано — скажите: «собака 15 кг энрофлоксацин»';
       return;
     }
-    if (changed && state.result?.calc?.type === 'calc') {
+    if (changed && state.result?.calc?.type === 'calc' && state.autoSpeak) {
       const t = speechText(state.result);
       setTimeout(() => { if (t && Voice.speakGuard.n === 0) Voice.speak(t); }, 350);
     }
@@ -701,8 +702,7 @@
       if (now - lastTouch <= 300) e.preventDefault();
       lastTouch = now;
     }, { passive: false });
-    if (handsFreeWanted()) keepAwake();
-    function handsFreeWanted() { return false; }
+    if (handsFree) keepAwake(); // экран не гаснет, пока идёт голосовой сеанс
   }
 
   /* ---------- запуск ---------- */

@@ -4,7 +4,7 @@
  *  - data/*.json — cache-first с фоновым обновлением (stale-while-revalidate):
  *    после выхода новой версии базы обновятся на второй запуск;
  *  - навигация — cache-first на index.html: офлайн-запуск с иконки. */
-const VERSION = 'vv2';
+const VERSION = 'vv3';
 const SHELL = `vv-shell-${VERSION}`;
 const CORE = `vv-core-${VERSION}`;
 const REF = `vv-ref-${VERSION}`;
@@ -59,12 +59,18 @@ self.addEventListener('fetch', (e) => {
     })());
     return;
   }
-  // Остальное (shell): cache-first, обновление при неудаче сети
+  // Остальное (shell): cache-first, обновление при неудаче сети.
+  // Фолбэк «index.html» — только для навигации (e.request.mode === 'navigate'):
+  // раньше любой непрекешенный ресурс (скрипт/картинка) получал HTML вместо
+  // своего тела → SyntaxError в консоли. Для ресурсов — честный ответ сети.
   e.respondWith((async () => {
     const cache = await caches.open(SHELL);
-    const cached = await cache.match(e.request, { ignoreSearch: true })
-      || await cache.match('index.html');
+    const cached = await cache.match(e.request, { ignoreSearch: true });
     const fetchP = fetch(e.request).then((r) => { if (r.ok) cache.put(e.request, r.clone()); return r; }).catch(() => null);
-    return cached || (await fetchP) || (await cache.match('index.html'));
+    if (cached) return cached;
+    const net = await fetchP;
+    if (net) return net;
+    if (e.request.mode === 'navigate') return (await cache.match('index.html')) || Response.error();
+    return Response.error();
   })());
 });

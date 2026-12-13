@@ -1,17 +1,24 @@
 /* VetVoice PWA — vet-ds «Научная периодика»: токены голоса A + характер. */
 :root {
   --bg: #FAF9F5; --surface: #FFFFFF; --surface2: #F1EFE9; --ink: #1E1B16;
-  --muted: #6B675E; --hair: #E3E0D8;
+  --muted: #5E5A51; --hair: #E3E0D8;
   --accent: #097A38; --accent-ink: #FFFFFF;
   --red: #B3261E; --orange: #9A5B00; --amber: #8A6D00; --blue: #29529E;
   --radius: 10px; --radius-s: 6px;
 }
 .dark {
   --bg: #211E19; --surface: #2B2823; --surface2: #34302A; --ink: #EDEBE4;
-  --muted: #A8A396; --hair: #3E3A33;
+  --muted: #B5B0A3; --hair: #454138;
   --accent: #3DDC7B; --accent-ink: #10230F;
   --red: #F2B8B5; --orange: #FFB86B; --amber: #E3C35C; --blue: #9DB9F2;
 }
+/* Тёмная тема: служебные тексты и заголовки предупреждений — светлее и чище,
+   фоны блоков — с меньшей примесью (без «грязного» жёлто-коричневого). */
+.dark .hint, .dark .rc-form, .dark .drug-item .sub, .dark .page-block .sub { color: var(--muted); }
+.dark .rc-warn .rc-block-title { color: #F5C68F; }
+.dark .rc-se .rc-block-title { color: #EFD28A; }
+.dark .rc-withdrawal .rc-block-title { color: #F5C68F; }
+.dark .rc-mia .mia-cat { color: #AFC7F4; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { font-size: 16px; }
 body {
@@ -140,14 +147,14 @@ select option { background: var(--surface); color: var(--ink); }
 .rc-block { border-radius: var(--radius-s); padding: 10px 12px; margin-top: 8px; font-size: .85rem; }
 .rc-risk { background: color-mix(in srgb, var(--red) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--red) 35%, transparent); }
 .rc-risk .rc-block-title { color: var(--red); font-weight: 700; }
-.rc-warn { background: color-mix(in srgb, var(--orange) 10%, var(--surface)); }
+.rc-warn { background: color-mix(in srgb, var(--amber) 6%, var(--surface)); }
 .rc-warn .rc-block-title { color: var(--orange); font-weight: 600; }
-.rc-se { background: color-mix(in srgb, var(--amber) 9%, var(--surface)); }
+.rc-se { background: color-mix(in srgb, var(--amber) 6%, var(--surface)); }
 .rc-se .rc-block-title { color: var(--amber); font-weight: 600; }
 .rc-block ul { margin: 6px 0 0; padding-left: 18px; }
 .rc-block li { margin: 3px 0; }
 .rc-block-title { font-size: .8rem; }
-.rc-withdrawal { background: color-mix(in srgb, var(--orange) 12%, var(--surface)); }
+.rc-withdrawal { background: color-mix(in srgb, var(--amber) 6%, var(--surface)); }
 .rc-note { white-space: pre-line; font-size: .85rem; margin-top: 8px; }
 .rc-error { color: var(--red); font-weight: 600; padding: 8px 0; }
 .rc-mia { margin-top: 10px; border-top: 1px solid var(--hair); padding-top: 10px; font-size: .8rem; }

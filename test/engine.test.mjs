@@ -130,12 +130,9 @@ check('поиск с видом не выдаёт чужие виды', VV.searc
 // ---------- озвучка-текст ----------
 {
   const r = VV.calculate(byName('Мариния®'), st('Собаки', 10));
-  r.risk = ['ЗАПРЕЩЕНО ПРИ БЕРЕМЕННОСТИ!'];
-  const t = (function () { return null; })();
   check('engine: Мариния 10 кг = 4 мл (2 мг/кг × 10 ÷ 5 мг/мл)', r.calc.type === 'calc' && Math.abs(r.calc.volume - 4) < 0.01, String(r.calc.volume));
 }
 
-console.log(failures ? `\n=== ПРОВАЛЕНО: ${failures} ===` : '\n=== ВСЕ ПРОВЕРКИ ПРОЙДЕНЫ ===');
 // ---------- форма выдачи поиска ----------
 {
   // VV.search отдаёт [score, id, name, inn]. Потребители (шторка поиска,
@@ -154,4 +151,18 @@ console.log(failures ? `\n=== ПРОВАЛЕНО: ${failures} ===` : '\n=== ВС
   check('practical: 0,5 шт → ½ таблетки', VV.practicalHint(0.5, 'шт').includes('½'), VV.practicalHint(0.5, 'шт'));
 }
 
+// ---------- TTS/STT: контракт голосового модуля ----------
+{
+  // STT-парсер: фраза → структурированные поля (то, что Web Speech API
+  // отдаёт текстом и что ест applyParsed).
+  const p1 = P('собака 15 килограмм энрофлоксацин');
+  check('STT-парсер: вид+вес+препарат распознаются', p1.animal === 'Собаки' && p1.weight === 15 && p1.drug?.drug != null, JSON.stringify({ animal: p1.animal, weight: p1.weight }));
+  // TTS-текст: озвучка строится из расчёта (speechText — порт в app.js,
+  // здесь проверяем, что все поля для него на месте).
+  const r = VV.calculate(byName('Мариния®'), st('Собаки', 10));
+  check('TTS-поля: имя+объём+единицы для озвучки', !!r.drug.name && r.calc.type === 'calc' && r.calc.volume > 0 && !!r.calc.unit, JSON.stringify(r.calc?.unit));
+  check('Voice.speak-guard API на месте', typeof sandbox.window.Voice.speak === 'function' && 'speakGuard' in sandbox.window.Voice, '');
+}
+
+console.log(failures ? `\n=== ПРОВАЛЕНО: ${failures} ===` : '\n=== ВСЕ ПРОВЕРКИ ПРОЙДЕНЫ ===');
 process.exit(failures ? 1 : 0);

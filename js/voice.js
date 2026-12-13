@@ -115,7 +115,6 @@ const Voice = (() => {
     const lower = text.toLowerCase();
     if (FEMALE.some((k) => lower.includes(k))) return 'female';
     if (MALE.some((k) => lower.includes(k))) return 'male';
-    for (const [sp, keys] of Object.entries(ANIMALS)) { /* пол из вида */ }
     if (containsWord(lower, 'корова') || containsWord(lower, 'кобыла') || containsWord(lower, 'овца') || containsWord(lower, 'коза') || containsWord(lower, 'свиноматка') || containsWord(lower, 'сука') || containsWord(lower, 'кошка') || containsWord(lower, 'курица') || containsWord(lower, 'утка') || containsWord(lower, 'гусыня') || containsWord(lower, 'индейка')) return 'female';
     if (containsWord(lower, 'бык') || containsWord(lower, 'конь') || containsWord(lower, 'баран') || containsWord(lower, 'козел') || containsWord(lower, 'хряк') || containsWord(lower, 'кобель') || containsWord(lower, 'кот') || containsWord(lower, 'петух')) return 'male';
     return null;
