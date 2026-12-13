@@ -669,8 +669,15 @@
       b.onclick = () => { haptic(); state.gender = b.dataset.gender; store.set('gender', state.gender); if (state.gender === 'male') { state.pregnancy = 'notPregnant'; store.set('pregnancy', state.pregnancy); } syncGenderPregnancy(); recalc(); };
     for (const b of document.querySelectorAll('[data-preg]'))
       b.onclick = () => { haptic(); state.pregnancy = b.dataset.preg; store.set('pregnancy', state.pregnancy); syncGenderPregnancy(); recalc(); };
-    $('#age-minus').onclick = () => { state.ageMonths = Math.max(1, state.ageMonths - 1); store.set('ageMonths', state.ageMonths); syncGenderPregnancy(); recalc(); };
-    $('#age-plus').onclick = () => { state.ageMonths = Math.min(240, state.ageMonths + 1); store.set('ageMonths', state.ageMonths); syncGenderPregnancy(); recalc(); };
+    const setAge = (m) => { state.ageMonths = Math.max(1, Math.min(240, m)); store.set('ageMonths', state.ageMonths); syncGenderPregnancy(); recalc(); };
+    $('#age-minus').onclick = () => setAge(state.ageMonths - 1);
+    $('#age-plus').onclick = () => setAge(state.ageMonths + 1);
+    // Task 283: тап по значению — точный ввод, а не сотня нажатий «+».
+    $('#age-out').onclick = () => {
+      const raw = prompt('Возраст в месяцах (1–240):', String(state.ageMonths));
+      const m = parseInt(String(raw || '').replace(/[^0-9]/g, ''), 10);
+      if (m) setAge(m);
+    };
     $('#btn-params').onclick = () => {
       const hidden = $('#params-extra').classList.toggle('hidden');
       $('#btn-params').textContent = hidden ? 'Пол / беременность / возраст ▾' : 'Свернуть ▴';
