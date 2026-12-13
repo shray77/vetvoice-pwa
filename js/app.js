@@ -209,7 +209,11 @@
         ${r.frequency ? `<div class="m"><span>Кратность</span><span>${esc(r.frequency)}</span></div>` : ''}
         ${r.course ? `<div class="m"><span>Курс</span><span>${esc(r.course)}</span></div>` : ''}
       </div>
-      ${r.withdrawalText || r.withdrawalDays > 0 ? `<div class="rc-block rc-withdrawal"><div class="rc-block-title">⏱ Каренция</div><div style="font-size:.85rem;margin-top:4px">${r.withdrawalText ? esc(r.withdrawalText).split(' | ').map(esc).join('<br>') : `${r.withdrawalDays} дней`}</div></div>` : ''}
+      ${r.withdrawalText || r.withdrawalDays > 0 ? `<div class="rc-block rc-withdrawal"><div class="rc-block-title">⏱ Каренция${r.withdrawalDays > 0 ? ` · до ${wdDate(r.withdrawalDays)}` : ''}</div><div style="font-size:.85rem;margin-top:4px">${r.withdrawalText ? esc(r.withdrawalText).split(' | ').map(esc).join('<br>') : `${r.withdrawalDays} дней`}</div>${r.withdrawalDays > 0 ? '<button class="chip" id="btn-cal" style="margin-top:6px">В календарь</button>' : ''}</div>` : ''}
+      <div class="rc-actions" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+        <button class="chip" id="btn-memo">Памятка владельцу</button>
+        <button class="chip" id="btn-card">Для карты</button>
+      </div>
       ${block('rc-risk', 'ЗАПРЕЩЕНО!', r.risk)}
       ${block('rc-warn', 'Меры предосторожности', r.warnings)}
       ${block('rc-se', `Побочные эффекты (${r.sideEffects.length})`, r.sideEffects)}
@@ -217,11 +221,86 @@
       ${mia}`;
     c.classList.remove('hidden');
     $('#btn-fav').onclick = () => { toggleFavorite(d.id); renderResult(); };
+    // Task 285: памятка, строка для медкарты, напоминание в календарь.
+    $('#btn-memo').onclick = async () => {
+      const text = memoText(r);
+      if (navigator.share) {
+        try { await navigator.share({ title: 'Памятка владельцу', text }); return; } catch {}
+      }
+      await copyText(text, 'Памятка скопирована');
+    };
+    $('#btn-card').onclick = () => copyText(cardText(r), 'Скопировано для медкарты');
+    if ($('#btn-cal')) {
+      $('#btn-cal').onclick = () => {
+        const date = new Date(Date.now() + r.withdrawalDays * 864e5);
+        downloadIcs(date, 'ВетВойс: окончание каренции', memoText(r));
+      };
+    }
     const range = $('#dose-range');
     if (range) range.oninput = () => { state.dosePick = ['min', 'mid', 'max'][+range.value]; recalc(); };
     const speakable = speechText(r);
     $('#btn-speak-result').classList.toggle('hidden', !speakable);
   }
+  /* ---------- памятка / медкарта / календарь (Task 285) ---------- */
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const wdDate = (days) => {
+    const d = new Date(Date.now() + days * 864e5);
+    return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`;
+  };
+  function memoText(r) {
+    const lines = ['Памятка владельцу', `Препарат: ${r.drug.name}`];
+    if (r.calc?.type === 'fixed') lines.push(`Доза: ${r.calc.fixedText}`);
+    else if (r.calc?.type === 'calc') lines.push(`Доза: ${VV.fmtVolume(r.calc.volume, r.calc.unit)}`);
+    if (r.method) lines.push(`Способ: ${r.method}`);
+    if (r.frequency) lines.push(`Кратность: ${r.frequency}`);
+    if (r.course) lines.push(`Курс: ${r.course}`);
+    if (r.withdrawalDays > 0) lines.push(`Не использовать мясо/молоко до ${wdDate(r.withdrawalDays)}`);
+    if (r.withdrawalText) lines.push(`Ограничения: ${r.withdrawalText}`);
+    return lines.join('\n');
+  }
+  function cardText(r) {
+    const now = new Date();
+    const date = `${pad2(now.getDate())}.${pad2(now.getMonth() + 1)}.${now.getFullYear()}`;
+    const dose = r.calc?.type === 'fixed' ? r.calc.fixedText
+      : r.calc?.type === 'calc' ? VV.fmtVolume(r.calc.volume, r.calc.unit) : '';
+    return [
+      date,
+      state.animal,
+      state.weight ? `${String(state.weight).replace('.', ',')} кг` : null,
+      r.drug.name,
+      r.drug.inn ? `ДВ: ${r.drug.inn}` : null,
+      dose || null,
+      r.method,
+      r.frequency,
+      r.withdrawalDays > 0 ? `Каренция ${r.withdrawalDays} дн` : null,
+    ].filter(Boolean).join(' | ');
+  }
+  async function copyText(text, toastMessage) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(toastMessage);
+    } catch {
+      toast('Не удалось скопировать');
+    }
+  }
+  function downloadIcs(date, title, description) {
+    const stamp = (d) => `${d.getUTCFullYear()}${pad2(d.getUTCMonth() + 1)}${pad2(d.getUTCDate())}T${pad2(d.getUTCHours())}${pad2(d.getUTCMinutes())}00Z`;
+    const end = new Date(date.getTime() + 3600e3);
+    const ics = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//VetVoice//RU', 'BEGIN:VEVENT',
+      `UID:vv-${date.getTime()}@vetvoice`, `DTSTAMP:${stamp(new Date())}`,
+      `DTSTART:${stamp(date)}`, `DTEND:${stamp(end)}`,
+      `SUMMARY:${title}`, `DESCRIPTION:${description.replace(/\n/g, '\\n')}`,
+      'END:VEVENT', 'END:VCALENDAR',
+    ].join('\r\n');
+    const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = 'vetvoice-reminder.ics';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    toast('Файл напоминания сохранён');
+  }
+
   function speechText(r) {
     if (!r?.calc) return '';
     const d = r.drug;
