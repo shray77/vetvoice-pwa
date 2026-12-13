@@ -101,7 +101,13 @@ const VV = (() => {
       return q === 1 ? '1 таблетка' : `${whole === 0 ? '' : whole}${f} таблетки`;
     }
     if (u.includes('г') && !u.includes('мг')) return `≈ ${shortNum(Math.round(value * 100) / 100)} г`;
-    if (value < 0.02) return `микродоза: ~${Math.round(value * 100)} ед. инсулинового шприца`;
+    if (value < 0.02) {
+      // PWA: 0.004 мл = 0.4 ед. U-100 — «~0 ед.» вводит в заблуждение.
+      const units = value * 100;
+      if (units < 0.05) return 'микродоза: меньше 0,1 ед. инсулинового шприца — сверяйтесь с инструкцией';
+      const shown = units >= 10 ? Math.round(units) : Math.round(units * 10) / 10;
+      return `микродоза: ~${String(shown).replace('.', ',')} ед. инсулинового шприца`;
+    }
     let step, syringe;
     if (value < 0.2) { step = 0.01; syringe = '0.3–0.5'; }
     else if (value < 1) { step = 0.05; syringe = '1'; }

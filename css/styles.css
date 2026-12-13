@@ -58,7 +58,20 @@ input[type="text"], input[type="search"], input[type="number"] {
   border: 1px solid var(--hair); border-radius: var(--radius);
   outline: none; -webkit-user-select: text; user-select: text;
 }
-input:focus { border-color: var(--accent); }
+input:focus, select:focus { border-color: var(--accent); }
+/* Нативный select без стилей выпадал белым в тёмной теме. */
+select {
+  width: 100%; min-height: 48px; padding: 10px 12px; font-size: 1.05rem;
+  background: var(--surface); color: var(--ink);
+  border: 1px solid var(--hair); border-radius: var(--radius);
+  outline: none; appearance: none; -webkit-appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 55%, calc(100% - 14px) 55%;
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+}
+select option { background: var(--surface); color: var(--ink); }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .hint { font-size: .75rem; color: var(--muted); margin: 4px 2px 0; }
 .herd-row, .age-row { display: flex; align-items: center; gap: 10px; }
