@@ -201,11 +201,13 @@
       : r.herd > 1 && r.calc?.type !== 'calc' ? `<div class="herd">На стадо (${r.herd} гол.) — умножьте на поголовье</div>` : '';
     const block = (cls, title, items) => items.length
       ? `<div class="rc-block ${cls}"><div class="rc-block-title">${title}</div><ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
-    const mia = r.mia ? `<div class="rc-mia">
+    const miaCats = r.mia ? [...new Set([...r.mia.rows.map((m) => m.cat), ...(r.mia.out ? ['вне мед. применения'] : [])])].join(', ') : '';
+    const mia = r.mia ? `<details class="rc-mia">
+        <summary>ВОЗ MIA: ${esc(miaCats)}</summary>
         ${r.mia.rows.map((m) => `<div><span class="mia-cat">${esc(m.cat)}</span> — ${esc(m.name)}</div>`).join('')}
         ${r.mia.out ? `<div><span class="mia-cat">ВОЗ: вне медицинского применения</span> — ${esc(r.mia.out)}</div>` : ''}
         ${r.mia.rows.length ? `<div class="mia-hint">Класс важности антимикробного для медицины человека (ВОЗ MIA 2024). Машина напоминает, человек решает.</div>` : ''}
-      </div>` : '';
+      </details>` : '';
     c.innerHTML = `
       <div class="rc-head">
         <div style="flex:1"><h3>${esc(d.name)}</h3><div class="rc-form">${esc(d.form || '')}${r.weightWarning ? ' · ' + esc(r.weightWarning) : ''}</div></div>

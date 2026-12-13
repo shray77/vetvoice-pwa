@@ -4,7 +4,7 @@
  *  - data/*.json — cache-first с фоновым обновлением (stale-while-revalidate):
  *    после выхода новой версии базы обновятся на второй запуск;
  *  - навигация — cache-first на index.html: офлайн-запуск с иконки. */
-const VERSION = 'vv4';
+const VERSION = 'vv5';
 const SHELL = `vv-shell-${VERSION}`;
 const CORE = `vv-core-${VERSION}`;
 const REF = `vv-ref-${VERSION}`;

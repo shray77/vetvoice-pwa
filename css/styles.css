@@ -164,6 +164,11 @@ select option { background: var(--surface); color: var(--ink); }
 .rc-note { white-space: pre-line; font-size: .85rem; margin-top: 8px; }
 .rc-error { color: var(--red); font-weight: 600; padding: 8px 0; }
 .rc-mia { margin-top: 10px; border-top: 1px solid var(--hair); padding-top: 10px; font-size: .8rem; }
+.rc-mia summary { cursor: pointer; font-size: .8rem; font-weight: 600; color: var(--blue); list-style: none; }
+.rc-mia summary::-webkit-details-marker { display: none; }
+.rc-mia summary::after { content: ' ▸'; }
+.rc-mia[open] summary::after { content: ' ▾'; }
+.rc-mia[open] summary { margin-bottom: 4px; }
 .rc-mia .mia-cat { font-weight: 600; color: var(--blue); }
 .rc-mia .mia-hint { color: var(--muted); margin-top: 4px; white-space: pre-line; }
 
