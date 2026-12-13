@@ -92,6 +92,12 @@ select option { background: var(--surface); color: var(--ink); }
   font-size: .9rem; font-weight: 500;
 }
 .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.chip .ico-animal {
+  display: inline-block; width: 16px; height: 16px; margin-right: 6px;
+  vertical-align: -3px; background: currentColor;
+  -webkit-mask: var(--ico) center / contain no-repeat;
+  mask: var(--ico) center / contain no-repeat;
+}
 .chip-danger { border-color: var(--red); color: var(--red); }
 .chips.quick { margin-top: 18px; }
 .quick .chip { font-size: .85rem; color: var(--muted); }

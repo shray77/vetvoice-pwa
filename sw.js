@@ -4,7 +4,7 @@
  *  - data/*.json — cache-first с фоновым обновлением (stale-while-revalidate):
  *    после выхода новой версии базы обновятся на второй запуск;
  *  - навигация — cache-first на index.html: офлайн-запуск с иконки. */
-const VERSION = 'vv3';
+const VERSION = 'vv4';
 const SHELL = `vv-shell-${VERSION}`;
 const CORE = `vv-core-${VERSION}`;
 const REF = `vv-ref-${VERSION}`;
@@ -12,6 +12,12 @@ const REF = `vv-ref-${VERSION}`;
 const PRECACHE = [
   'index.html', 'css/styles.css', 'js/engine.js', 'js/voice.js', 'js/app.js',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+  'assets/icons/animals/animal_dog.svg', 'assets/icons/animals/animal_cat.svg',
+  'assets/icons/animals/animal_cattle.svg', 'assets/icons/animals/animal_sheep.svg',
+  'assets/icons/animals/animal_pig.svg', 'assets/icons/animals/animal_horse.svg',
+  'assets/icons/animals/animal_poultry.svg', 'assets/icons/animals/animal_bee.svg',
+  'assets/icons/animals/animal_fur.svg', 'assets/icons/animals/animal_rabbit.svg',
+  'assets/icons/animals/animal_camel.svg', 'assets/icons/animals/animal_paw.svg',
 ];
 const CORE_DATA = ['data/index.json', 'data/animals.json', 'data/drugs.json'];
 const REF_DATA = [

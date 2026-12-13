@@ -69,12 +69,21 @@
   const haptic = (p = 10) => navigator.vibrate?.(p);
 
   /* ---------- вид животного ---------- */
+  // Контурные SVG вида (assets/icons/animals), id животного -> имя файла.
+  const ANIMAL_ICON = {
+    dog: 'dog', cat: 'cat', cattle: 'cattle', sheep: 'sheep', pig: 'pig',
+    horse: 'horse', poultry: 'poultry', bees: 'bee', fur_animals: 'fur', rabbit: 'rabbit',
+  };
   function renderAnimalChips() {
     const box = $('#animal-chips');
     box.innerHTML = '';
     for (const a of VV.S.animals) {
       const b = document.createElement('button');
-      b.className = 'chip'; b.textContent = a.name; b.dataset.animal = a.name;
+      b.className = 'chip'; b.dataset.animal = a.name;
+      const ico = document.createElement('span');
+      ico.className = 'ico-animal';
+      ico.style.setProperty('--ico', `url("${new URL(`assets/icons/animals/animal_${ANIMAL_ICON[a.id] || 'paw'}.svg`, document.baseURI)}")`);
+      b.append(ico, a.name);
       b.onclick = () => { haptic(); selectAnimal(a.name); };
       box.appendChild(b);
     }
